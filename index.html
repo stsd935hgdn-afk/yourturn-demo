@@ -68,19 +68,32 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;min-he
 .help{background:var(--soft);color:var(--ink);border-radius:16px;padding:15px 18px;font-size:16px}
 .help b{font-weight:700}
 
-/* your turn */
-.bubble{background:var(--paper);border:1px solid var(--line);border-radius:22px 22px 22px 6px;padding:16px 18px 18px;box-shadow:0 24px 44px -34px rgba(34,48,43,.5);animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
-.from{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:10px}
-.from i{width:28px;height:28px;border-radius:50%;background:var(--sage);display:block;flex:none}
-.from b{color:var(--ink);font-size:15px}
-.from time{margin-left:auto}
-.bubble strong{display:block;font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.15;margin-bottom:6px}
-@keyframes arrive{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+/* your turn: the notification, then the chat */
+.note{position:fixed;z-index:5;top:10px;left:50%;width:calc(100% - 20px);max-width:420px;transform:translateX(-50%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;font:inherit;font-weight:400;color:var(--ink);background:rgba(251,252,250,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:14px 16px;min-height:0;box-shadow:0 18px 40px -18px rgba(34,48,43,.55);animation:drop .6s cubic-bezier(.2,.8,.2,1) both}
+.note .app{grid-row:span 2}
+.note .nt{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.note .nt time{color:var(--muted);font-size:13px}
+.note .nb{grid-column:2;font-size:16px;line-height:1.35}
+.note .tap{grid-column:2;font-size:13px;color:var(--sage);font-weight:700;margin-top:2px}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-130%)}to{opacity:1;transform:translate(-50%,0)}}
+.app{width:38px;height:38px;border-radius:11px;background:var(--sage);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:21px;font-style:normal;flex:none}
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 44px -34px rgba(34,48,43,.5)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chat-head b{display:block;font-size:17px;line-height:1.2}
+.chat-head span{font-size:13px;color:var(--muted)}
+.thread{background:var(--page);padding:14px 14px 18px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;font-size:12px;color:var(--muted);background:var(--paper);border-radius:99px;padding:3px 10px}
+.msg{align-self:flex-start;max-width:88%;background:var(--paper);border-radius:4px 18px 18px 18px;padding:10px 14px 8px;font-size:17px;line-height:1.4;box-shadow:0 1px 0 rgba(34,48,43,.08);animation:arrive .6s cubic-bezier(.2,.7,.2,1) both}
+.msg strong{display:block;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2;margin-bottom:2px}
+.msg time{display:block;text-align:right;font-size:12px;color:var(--muted);margin-top:4px}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.real{font-size:14px;color:var(--muted);margin-top:-8px}
 .done{list-style:none;display:grid;gap:12px;font-size:18px}
 .done li{display:flex;gap:12px;align-items:flex-start}
 .done li::before{content:"";flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 
 .foot{color:var(--muted);font-size:13px;line-height:1.5;margin-top:auto;padding-top:8px}
+@media (max-width:360px){.place b{font-size:100px}.mins{font-size:21px}.tk-top b{font-size:100px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -126,13 +139,23 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.2;min-he
 
 <section id="next" hidden>
 <h1>It’s your turn</h1>
-<div class="bubble" role="status">
-<div class="from"><i></i><b>YourTurn</b><time>now</time></div>
-<strong>You’re next.</strong>Number 47, please come back to reception.
+<div class="chat" role="status">
+<div class="chat-head"><i class="app" aria-hidden="true">Y</i><div><b>YourTurn</b><span>Messages from the clinic</span></div></div>
+<div class="thread">
+<p class="day">Today</p>
+<div class="msg"><strong>You’re next.</strong>Number 47, please come back to reception.<time>now</time></div>
 </div>
+</div>
+<p class="real">In the real service, this arrives as a WhatsApp message.</p>
 <ul class="done" id="done"><li>You knew how long it would take.</li></ul>
 <button id="again" class="secondary" type="button">Try it again</button>
 </section>
+<button id="note" class="note" type="button" hidden aria-label="New message from YourTurn: You’re next. Number 47, please come back to reception. Tap to open.">
+<i class="app" aria-hidden="true">Y</i>
+<span class="nt"><b>YourTurn</b><time>now</time></span>
+<span class="nb">You’re next. Number 47, please come back to reception.</span>
+<span class="tap">Tap to open</span>
+</button>
 
 <p class="foot">A student project by Group 7, Hult Dubai. The clinic and the line are pretend, and time is sped up. Nothing you tap is saved or sent.</p>
 </main>
@@ -146,13 +169,17 @@ const draw=moved=>{
  const n=steps[i][0];$('num').textContent=n;$('mins').textContent=steps[i][1];
  let h='<li class="desk">Reception</li>';for(let k=1;k<n;k++)h+='<li class="p"></li>';
  h+='<li class="me'+(moved?' moved':'')+'">You</li>';$('queue').innerHTML=h};
-const tick=()=>{i++;if(i<steps.length){draw(true);t=setTimeout(tick,7000)}else{
+const notify=()=>{$('note').hidden=false;try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}};
+const open=()=>{
+ $('note').hidden=true;
  const ok=$('eid').checked&&$('ins').checked&&!$('sample').hidden;
  $('done').innerHTML='<li>You knew how long it would take.</li>'+(ok?'<li>Your paperwork is done.</li>':'');
- show('next')}};
-const start=()=>{clearTimeout(t);i=0;$('eid').checked=$('ins').checked=false;$('sample').hidden=true;$('form').textContent='Open the clinic form';draw(false);show('wait');t=setTimeout(tick,7000)};
+ show('next')};
+const tick=()=>{i++;if(i<steps.length){draw(true);t=setTimeout(tick,7000)}else notify()};
+const start=()=>{clearTimeout(t);i=0;$('note').hidden=true;$('eid').checked=$('ins').checked=false;$('sample').hidden=true;$('form').textContent='Open the clinic form';draw(false);show('wait');t=setTimeout(tick,7000)};
 $('go').addEventListener('click',start);
-$('again').addEventListener('click',()=>{clearTimeout(t);show('join')});
+$('note').addEventListener('click',open);
+$('again').addEventListener('click',()=>{clearTimeout(t);$('note').hidden=true;show('join')});
 $('form').addEventListener('click',()=>{const h=$('sample').hidden;$('sample').hidden=!h;$('form').textContent=h?'Close the form':'Open the clinic form'});
 }
 </script>
